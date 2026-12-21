@@ -53,7 +53,7 @@
     "validate:frontend": "cd apps/frontend && npm exec eslint -- --ext .js,.jsx src/ && npm test -- --run",
     "validate:backend": "cd apps/backend && ./mvnw test",
     "fix": "npm run format && cd apps/frontend && npm exec eslint -- --ext .js,.jsx src/ --fix",
-    "prepare": "husky"
+    "prepare": "husky || true"
   },
   "dependencies": {
     "playwright": "^1.58.0",

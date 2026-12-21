@@ -25,6 +25,7 @@ RUN npm run build
 # ------------------------------------------------------
 FROM nginx:stable-alpine-perl
 WORKDIR /usr/share/nginx/html
+ENV OUTPUT_DIR=/usr/share/nginx/html
 
 # Copy built assets from builder stage (Vite outputs to 'dist' instead of 'build')
 COPY --from=builder /app/dist .

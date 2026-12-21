@@ -103,7 +103,7 @@ LedgerLoop can be installed using the following methods:
 5. [Windows OS](https://github.com/SimpleAccounts/SimpleAccounts-UAE/blob/develop/deploy/windows-os/README.md): Install LedgerLoop on a Windows operating system.
 6. Microsoft Azure Cloud: Deploy LedgerLoop on Microsoft Azure Cloud. (Coming Soon...)
 7. AWS Cloud: Deploy LedgerLoop on Amazon Web Services (AWS) Cloud. (Coming Soon...)
-8. Google Cloud: Deploy LedgerLoop on Google Cloud. (Coming Soon...)
+8. [Google Cloud Run](deploy/gcp/cloudrun/README.md): Deploy LedgerLoop on Google Cloud Run.
 9. DigitalOcean Cloud: Deploy LedgerLoop on DigitalOcean Cloud. (Coming Soon...)
 
 ## Support

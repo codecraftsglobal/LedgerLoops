@@ -1,0 +1,2 @@
+/apps/frontend/env.sh text eol=lf
+/deploy/gcp/cloudrun/deploy.sh text eol=lf

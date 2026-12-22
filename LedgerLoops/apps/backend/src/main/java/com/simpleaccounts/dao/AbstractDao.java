@@ -113,7 +113,9 @@ public abstract class AbstractDao<PK, ENTITY> implements Dao<PK, ENTITY> {
 			if (isOrderBy(dbFilter)) {
 				continue;
 			}
-			if (dbFilter.getValue() != null && !dbFilter.getValue().toString().isEmpty()) {
+			Object filterValue = dbFilter.getValue();
+			if (filterValue != null
+					&& (!(filterValue instanceof CharSequence text) || !text.isEmpty())) {
 				String condition = dbFilter.getCondition().trim().toLowerCase();
 				// Handle typical JPQL conditions containing parameter placeholders
 				if (condition.startsWith("=")) {
@@ -277,8 +279,12 @@ public abstract class AbstractDao<PK, ENTITY> implements Dao<PK, ENTITY> {
 	}
 
 	private boolean isOrderBy(DbFilter dbFilter) {
-		return (dbFilter.getValue() != null && !dbFilter.getValue().toString().isEmpty()
-				&& (dbFilter.getValue().toString().equalsIgnoreCase(ORDERBYENUM.ASC.toString())
-						|| dbFilter.getValue().toString().equalsIgnoreCase(ORDERBYENUM.DESC.toString())));
+		Object value = dbFilter.getValue();
+		if (value instanceof ORDERBYENUM) {
+			return true;
+		}
+		return value instanceof CharSequence text
+				&& (text.toString().equalsIgnoreCase(ORDERBYENUM.ASC.toString())
+						|| text.toString().equalsIgnoreCase(ORDERBYENUM.DESC.toString()));
 	}
 }

@@ -80,10 +80,12 @@ See [Manual Setup Guide](SETUP.md) for prerequisites and detailed instructions.
 
 ### Pakistan localization
 
-New registrations default to Pakistan, PKR, and `Asia/Karachi`; UAE remains available, and
-existing companies continue using their saved country. Tax rates support effective dates,
-Pakistan-wide and province-specific jurisdictions, flat sales tax and withholding rates, and
-progressive income-tax bands.
+New registrations default to Pakistan, PKR, and `Asia/Karachi`; the country selector also exposes
+all countries in the reference catalog and their available regions. Pakistan and UAE have explicit
+currency and time-zone defaults. Other countries default to UTC and require a manual currency
+choice when no country currency is configured. Existing companies continue using their saved
+country. Tax rates support effective dates, Pakistan-wide and province-specific jurisdictions,
+flat sales tax and withholding rates, and progressive income-tax bands.
 
 Tax rates are configured under **Tax Rates** rather than preloaded as a single national schedule:
 applicable rates depend on the tax year, goods or service, province, and taxpayer status. Verify

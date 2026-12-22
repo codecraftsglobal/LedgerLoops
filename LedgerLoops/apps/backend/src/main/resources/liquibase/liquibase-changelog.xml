@@ -13,5 +13,6 @@
 	<!-- New changeset to seed industry type data -->
 	<include file="databaseChangeLogs/seed-industry-type-data.sql" relativeToChangelogFile="true"/>
 	<include file="databaseChangeLogs/global-currency-and-pakistan-tax.sql" relativeToChangelogFile="true"/>
+	<include file="databaseChangeLogs/restore-state-reference-data.sql" relativeToChangelogFile="true"/>
 
 </databaseChangeLog>

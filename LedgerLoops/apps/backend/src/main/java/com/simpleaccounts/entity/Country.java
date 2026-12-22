@@ -13,7 +13,7 @@ import org.hibernate.annotations.ColumnDefault;
 
 @NamedQueries({
         @NamedQuery(name = "allCountries",
-                query = "SELECT c FROM Country c where c.deleteFlag=false ORDER BY c.defaltFlag DESC , c.orderSequence,c.countryName ASC"),
+                query = "SELECT c FROM Country c LEFT JOIN FETCH c.currencyCode where c.deleteFlag=false ORDER BY c.defaltFlag DESC , c.orderSequence,c.countryName ASC"),
         @NamedQuery(name = "getCountryIdByInputColoumnValue", query = "SELECT c.countryCode FROM Country c where c.countryName=:val")
 })
 

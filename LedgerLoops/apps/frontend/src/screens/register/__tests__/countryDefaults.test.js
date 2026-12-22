@@ -1,5 +1,6 @@
 import {
   DEFAULT_COUNTRY_ID,
+  getCountryRegionLabel,
   getCountryRegistrationDefaults,
   PAKISTAN_COUNTRY_ID,
   UAE_COUNTRY_ID,
@@ -28,5 +29,24 @@ describe('registration country defaults', () => {
       currencyCode: 777,
       timeZone: 'Asia/Dubai',
     });
+  });
+
+  it('uses a selected country currency and generic region label for other countries', () => {
+    const countries = [
+      { countryCode: 101, currencyCode: { currencyCode: 321 } },
+    ];
+    const currencies = [{ currencyCode: 321, currencyIsoCode: 'INR' }];
+
+    expect(getCountryRegistrationDefaults(101, currencies, countries)).toEqual({
+      currencyCode: 321,
+      timeZone: 'UTC',
+    });
+    expect(getCountryRegistrationDefaults(101)).toEqual({
+      currencyCode: undefined,
+      timeZone: 'UTC',
+    });
+    expect(getCountryRegionLabel(101)).toBe('State / Province');
+    expect(getCountryRegionLabel(PAKISTAN_COUNTRY_ID)).toBe('Province / Territory');
+    expect(getCountryRegionLabel(UAE_COUNTRY_ID)).toBe('Emirate');
   });
 });

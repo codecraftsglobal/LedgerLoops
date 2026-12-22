@@ -39,8 +39,8 @@ import configData from 'constants/config';
 import {
   DEFAULT_COUNTRY_ID,
   getCountryRegistrationDefaults,
+  getCountryRegionLabel,
   PAKISTAN_COUNTRY_ID,
-  REGISTRATION_COUNTRIES,
   UAE_COUNTRY_ID,
 } from './countryDefaults';
 
@@ -158,6 +158,7 @@ const Register = () => {
   const state_list = useSelector(state => state.common.state_list);
   const universal_currency_list = useSelector(state => state.common.universal_currency_list);
   const company_type_list = useSelector(state => state.common.company_type_list);
+  const country_list = useSelector(state => state.common.country_list);
 
   // Local state
   const [currentStep, setCurrentStep] = useState(1);
@@ -172,7 +173,6 @@ const Register = () => {
   const [step3Submitted, setStep3Submitted] = useState(false);
   const [step3TouchedFields, setStep3TouchedFields] = useState({});
 
-  const country_list = REGISTRATION_COUNTRIES;
   const defaultCountrySettings = getCountryRegistrationDefaults(DEFAULT_COUNTRY_ID);
 
   const form = useForm({
@@ -252,6 +252,9 @@ const Register = () => {
       .catch(() => setTimezone([]));
 
     dispatch(CommonActions.getStateList(DEFAULT_COUNTRY_ID)).catch(() => {});
+    dispatch(CommonActions.getCountryList())
+      .unwrap()
+      .catch(() => toast.error('Unable to load countries. Please refresh and try again.'));
     dispatch(CommonActions.getCompanyTypeListRegister()).catch(() => {});
     dispatch(AuthActions.getCurrencyList()).catch(() => {});
   };
@@ -281,6 +284,15 @@ const Register = () => {
   const handleNext = async () => {
     const isValid = await validateCurrentStep();
     if (isValid) {
+      if (currentStep === 2 && !form.getValues('currencyCode')) {
+        setCurrentStep(1);
+        form.setError('currencyCode', {
+          type: 'manual',
+          message: 'Select a currency for this country before continuing.',
+        });
+        return;
+      }
+
       if (currentStep === 2 && checkPhoneNumberParam) {
         form.setError('phoneNumber', { message: 'Invalid mobile number' });
         return;
@@ -828,9 +840,15 @@ const Register = () => {
                               dispatch(CommonActions.getStateList(countryId)).catch(() => {});
                               const countryDefaults = getCountryRegistrationDefaults(
                                 countryId,
-                                universal_currency_list || []
+                                universal_currency_list || [],
+                                country_list || []
                               );
-                              form.setValue('currencyCode', countryDefaults.currencyCode);
+                              form.setValue('currencyCode', countryDefaults.currencyCode || '');
+                              if (!countryDefaults.currencyCode) {
+                                toast.warning(
+                                  'No default currency is configured for this country. Select one manually.'
+                                );
+                              }
                               form.setValue('timeZone', countryDefaults.timeZone);
                             }}
                           />
@@ -846,17 +864,11 @@ const Register = () => {
                             <span className="text-corp-danger" aria-hidden="true">
                               *{' '}
                             </span>
-                            {Number(selectedCountryId) === PAKISTAN_COUNTRY_ID
-                              ? 'Province / Territory'
-                              : strings.Emirate}
+                            {getCountryRegionLabel(selectedCountryId)}
                           </FormLabel>
                           <Select
                             styles={customSelectStyles}
-                            aria-label={
-                              Number(selectedCountryId) === PAKISTAN_COUNTRY_ID
-                                ? 'Select province or territory'
-                                : 'Select emirate'
-                            }
+                            aria-label={`Select ${getCountryRegionLabel(selectedCountryId).toLowerCase()}`}
                             aria-required="true"
                             options={
                               state_list
@@ -864,7 +876,7 @@ const Register = () => {
                                     'label',
                                     'value',
                                     state_list,
-                                    'Emirate'
+                                    getCountryRegionLabel(selectedCountryId)
                                   )
                                 : []
                             }
@@ -874,11 +886,7 @@ const Register = () => {
                                 option.value === +field.value
                             )}
                             onChange={option => field.onChange(option)}
-                            placeholder={
-                              Number(selectedCountryId) === PAKISTAN_COUNTRY_ID
-                                ? 'Select province or territory'
-                                : 'Select Emirate'
-                            }
+                            placeholder={`Select ${getCountryRegionLabel(selectedCountryId).toLowerCase()}`}
                           />
                           {fieldState.error && (
                             <FormMessage role="alert" className="text-corp-danger">
@@ -901,7 +909,14 @@ const Register = () => {
                           {strings.MobileNumber}
                         </FormLabel>
                         <PhoneInput
-                          country={Number(selectedCountryId) === PAKISTAN_COUNTRY_ID ? 'pk' : 'ae'}
+                          key={selectedCountryId}
+                          country={
+                            Number(selectedCountryId) === PAKISTAN_COUNTRY_ID
+                              ? 'pk'
+                              : Number(selectedCountryId) === UAE_COUNTRY_ID
+                                ? 'ae'
+                                : undefined
+                          }
                           enableSearch
                           disableSearchIcon
                           searchPlaceholder="Search country..."

@@ -7,7 +7,7 @@
 [![GitHub stars](https://img.shields.io/github/stars/SimpleAccounts/SimpleAccounts-UAE)](https://github.com/SimpleAccounts/SimpleAccounts-UAE/stargazers)
 [![GitHub Discussions](https://img.shields.io/github/discussions/SimpleAccounts/SimpleAccounts-UAE)](https://github.com/SimpleAccounts/SimpleAccounts-UAE/discussions)
 
-LedgerLoop is open-source accounting software for UAE businesses, with tools for invoicing, expenses, payroll, inventory, tax, and financial reporting.
+LedgerLoop is open-source accounting software for UAE and Pakistan businesses, with tools for invoicing, expenses, payroll, inventory, tax, and financial reporting.
 
 ## Monorepo Structure
 
@@ -77,6 +77,23 @@ See [Manual Setup Guide](SETUP.md) for prerequisites and detailed instructions.
 | **Reports**           | Profit & Loss, Balance Sheet, Trial Balance, VAT Reports, General Ledger |
 | **Master Data**       | Chart of Accounts, Contacts, Products, VAT Categories, Currency Rates    |
 | **Payroll**           | Payroll Run, Payroll Configuration, Employee Management                  |
+
+### Pakistan localization
+
+New registrations default to Pakistan, PKR, and `Asia/Karachi`; UAE remains available, and
+existing companies continue using their saved country. Tax rates support effective dates,
+Pakistan-wide and province-specific jurisdictions, flat sales tax and withholding rates, and
+progressive income-tax bands.
+
+Tax rates are configured under **Tax Rates** rather than preloaded as a single national schedule:
+applicable rates depend on the tax year, goods or service, province, and taxpayer status. Verify
+rates against current official sources before using them for filing. For income and withholding
+tax, consult the current FBR Income Tax Ordinance, Finance Act, and notifications; for services
+tax, consult the authority for the relevant province:
+
+- [Federal Board of Revenue — Sales Tax Act](https://www.fbr.gov.pk/categ/sales-tax-act/301)
+- [Sindh Revenue Board](https://www.srb.gos.pk/)
+- [Punjab Revenue Authority](https://pra.punjab.gov.pk/)
 
 ### Support
 

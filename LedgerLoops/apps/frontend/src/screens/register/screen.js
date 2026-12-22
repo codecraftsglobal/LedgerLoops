@@ -36,6 +36,13 @@ import { LoadingOverlay } from '@/components/ui/loading-spinner';
 import { AuthActions, CommonActions } from 'services/global';
 import { selectCurrencyFactory, selectOptionsFactory } from 'utils';
 import configData from 'constants/config';
+import {
+  DEFAULT_COUNTRY_ID,
+  getCountryRegistrationDefaults,
+  PAKISTAN_COUNTRY_ID,
+  REGISTRATION_COUNTRIES,
+  UAE_COUNTRY_ID,
+} from './countryDefaults';
 
 import 'react-datepicker/dist/react-datepicker.css';
 import 'react-phone-input-2/lib/style.css';
@@ -124,7 +131,7 @@ const registerSchema = step1Schema
           path: ['TaxRegistrationNumber'],
         });
       } else if (
-        String(data.countryId) === '229' &&
+        Number(data.countryId) === UAE_COUNTRY_ID &&
         data.TaxRegistrationNumber.length < 15
       ) {
         ctx.addIssue({
@@ -165,22 +172,19 @@ const Register = () => {
   const [step3Submitted, setStep3Submitted] = useState(false);
   const [step3TouchedFields, setStep3TouchedFields] = useState({});
 
-  // Default country list for UAE
-  const country_list = [
-    { countryCode: 229, countryName: 'United Arab Emirates' },
-    { countryCode: 166, countryName: 'Pakistan' },
-  ];
+  const country_list = REGISTRATION_COUNTRIES;
+  const defaultCountrySettings = getCountryRegistrationDefaults(DEFAULT_COUNTRY_ID);
 
   const form = useForm({
     resolver: zodResolver(registerSchema),
     defaultValues: {
       companyName: '',
-      currencyCode: 150,
+      currencyCode: defaultCountrySettings.currencyCode,
       companyTypeCode: '',
       companyAddress1: '',
       companyAddress2: '',
-      timeZone: 'Asia/Dubai',
-      countryId: 229,
+      timeZone: defaultCountrySettings.timeZone,
+      countryId: DEFAULT_COUNTRY_ID,
       stateId: '',
       phoneNumber: '',
       isDesignatedZone: false,
@@ -247,7 +251,7 @@ const Register = () => {
       })
       .catch(() => setTimezone([]));
 
-    dispatch(CommonActions.getStateList(229)).catch(() => {});
+    dispatch(CommonActions.getStateList(DEFAULT_COUNTRY_ID)).catch(() => {});
     dispatch(CommonActions.getCompanyTypeListRegister()).catch(() => {});
     dispatch(AuthActions.getCurrencyList()).catch(() => {});
   };
@@ -328,9 +332,10 @@ const Register = () => {
     const selectedCurrency = universal_currency_list?.find(
       currency => currency.currencyCode === Number(data.currencyCode)
     );
-    const timeZoneValue = data.timeZone || 'Asia/Dubai';
+    const timeZoneValue =
+      data.timeZone || getCountryRegistrationDefaults(data.countryId).timeZone;
     formData.append('timeZone', timeZoneValue);
-    formData.append('countryId', data.countryId || '229');
+    formData.append('countryId', data.countryId || String(DEFAULT_COUNTRY_ID));
 
     let stateIdValue = '';
     if (data.stateId) {
@@ -365,7 +370,7 @@ const Register = () => {
       CompanyName: data.companyName,
       currency: data.currencyCode || '',
       companyType: data.companyTypeCode,
-      country: selectedCountry?.countryName || 'United Arab Emirates',
+      country: selectedCountry?.countryName || 'Pakistan',
       stateId: stateIdValue,
       IsDesignatedZone: data.isDesignatedZone || false,
       IsRegisteredVat: data.IsRegistered || false,
@@ -817,20 +822,16 @@ const Register = () => {
                               const countryId = Number(option?.value);
                               field.onChange(option?.value || '');
                               form.setValue('stateId', '');
+                              if (countryId === PAKISTAN_COUNTRY_ID) {
+                                form.setValue('isDesignatedZone', false);
+                              }
                               dispatch(CommonActions.getStateList(countryId)).catch(() => {});
-
-                              const defaultCurrencyIso = countryId === 166 ? 'PKR' : 'AED';
-                              const defaultCurrency = universal_currency_list?.find(
-                                currency => currency.currencyIsoCode === defaultCurrencyIso
+                              const countryDefaults = getCountryRegistrationDefaults(
+                                countryId,
+                                universal_currency_list || []
                               );
-                              form.setValue(
-                                'currencyCode',
-                                defaultCurrency?.currencyCode || (countryId === 166 ? 107 : 150)
-                              );
-                              form.setValue(
-                                'timeZone',
-                                countryId === 166 ? 'Asia/Karachi' : 'Asia/Dubai'
-                              );
+                              form.setValue('currencyCode', countryDefaults.currencyCode);
+                              form.setValue('timeZone', countryDefaults.timeZone);
                             }}
                           />
                         </FormItem>
@@ -845,11 +846,17 @@ const Register = () => {
                             <span className="text-corp-danger" aria-hidden="true">
                               *{' '}
                             </span>
-                            {Number(selectedCountryId) === 166 ? 'Province / Territory' : strings.Emirate}
+                            {Number(selectedCountryId) === PAKISTAN_COUNTRY_ID
+                              ? 'Province / Territory'
+                              : strings.Emirate}
                           </FormLabel>
                           <Select
                             styles={customSelectStyles}
-                            aria-label={Number(selectedCountryId) === 166 ? 'Select province or territory' : 'Select emirate'}
+                            aria-label={
+                              Number(selectedCountryId) === PAKISTAN_COUNTRY_ID
+                                ? 'Select province or territory'
+                                : 'Select emirate'
+                            }
                             aria-required="true"
                             options={
                               state_list
@@ -867,7 +874,11 @@ const Register = () => {
                                 option.value === +field.value
                             )}
                             onChange={option => field.onChange(option)}
-                            placeholder={Number(selectedCountryId) === 166 ? 'Select province or territory' : 'Select Emirate'}
+                            placeholder={
+                              Number(selectedCountryId) === PAKISTAN_COUNTRY_ID
+                                ? 'Select province or territory'
+                                : 'Select Emirate'
+                            }
                           />
                           {fieldState.error && (
                             <FormMessage role="alert" className="text-corp-danger">
@@ -890,7 +901,7 @@ const Register = () => {
                           {strings.MobileNumber}
                         </FormLabel>
                         <PhoneInput
-                          country={Number(selectedCountryId) === 166 ? 'pk' : 'ae'}
+                          country={Number(selectedCountryId) === PAKISTAN_COUNTRY_ID ? 'pk' : 'ae'}
                           enableSearch
                           disableSearchIcon
                           searchPlaceholder="Search country..."
@@ -915,84 +926,86 @@ const Register = () => {
                     )}
                   />
                   {/* Company Location Type Section */}
-                  <div className="space-y-4 pt-4">
-                    <Label className="font-semibold text-corp-text-primary">
-                      Company Location Type
-                    </Label>
-                    <FormField
-                      control={form.control}
-                      name="isDesignatedZone"
-                      render={({ field }) => (
-                        <RadioGroup
-                          value={field.value ? 'freezone' : 'mainland'}
-                          onValueChange={value => field.onChange(value === 'freezone')}
-                          className="grid grid-cols-2 gap-4"
-                        >
-                          {/* Mainland Option */}
-                          <Label
-                            htmlFor="mainland"
-                            className={`relative flex flex-col items-center gap-3 p-4 rounded-lg cursor-pointer transition-all duration-200 bg-white border ${
-                              !field.value
-                                ? 'border-corp-primary bg-corp-primary-light'
-                                : 'border-corp-border-light hover:border-corp-border-medium'
-                            }`}
+                  {Number(selectedCountryId) === UAE_COUNTRY_ID && (
+                    <div className="space-y-4 pt-4">
+                      <Label className="font-semibold text-corp-text-primary">
+                        Company Location Type
+                      </Label>
+                      <FormField
+                        control={form.control}
+                        name="isDesignatedZone"
+                        render={({ field }) => (
+                          <RadioGroup
+                            value={field.value ? 'freezone' : 'mainland'}
+                            onValueChange={value => field.onChange(value === 'freezone')}
+                            className="grid grid-cols-2 gap-4"
                           >
-                            <RadioGroupItem value="mainland" id="mainland" className="sr-only" />
-                            <div
-                              className={`p-3 rounded-lg transition-all duration-200 ${
+                            {/* Mainland Option */}
+                            <Label
+                              htmlFor="mainland"
+                              className={`relative flex flex-col items-center gap-3 p-4 rounded-lg cursor-pointer transition-all duration-200 bg-white border ${
                                 !field.value
-                                  ? 'bg-corp-primary/10 text-corp-primary'
-                                  : 'bg-corp-bg-secondary text-corp-text-muted'
+                                  ? 'border-corp-primary bg-corp-primary-light'
+                                  : 'border-corp-border-light hover:border-corp-border-medium'
                               }`}
                             >
-                              <Building2 className="h-6 w-6" />
-                            </div>
-                            <span
-                              className={`font-semibold text-sm ${
-                                !field.value ? 'text-corp-primary' : 'text-corp-text-primary'
-                              }`}
-                            >
-                              {strings.Mainland}
-                            </span>
-                            {!field.value && (
-                              <CheckCircle2 className="absolute top-2 right-2 h-4 w-4 text-corp-primary" />
-                            )}
-                          </Label>
+                              <RadioGroupItem value="mainland" id="mainland" className="sr-only" />
+                              <div
+                                className={`p-3 rounded-lg transition-all duration-200 ${
+                                  !field.value
+                                    ? 'bg-corp-primary/10 text-corp-primary'
+                                    : 'bg-corp-bg-secondary text-corp-text-muted'
+                                }`}
+                              >
+                                <Building2 className="h-6 w-6" />
+                              </div>
+                              <span
+                                className={`font-semibold text-sm ${
+                                  !field.value ? 'text-corp-primary' : 'text-corp-text-primary'
+                                }`}
+                              >
+                                {strings.Mainland}
+                              </span>
+                              {!field.value && (
+                                <CheckCircle2 className="absolute top-2 right-2 h-4 w-4 text-corp-primary" />
+                              )}
+                            </Label>
 
-                          {/* Freezone Option */}
-                          <Label
-                            htmlFor="freezone"
-                            className={`relative flex flex-col items-center gap-3 p-4 rounded-lg cursor-pointer transition-all duration-200 bg-white border ${
-                              field.value
-                                ? 'border-corp-primary bg-corp-primary-light'
-                                : 'border-corp-border-light hover:border-corp-border-medium'
-                            }`}
-                          >
-                            <RadioGroupItem value="freezone" id="freezone" className="sr-only" />
-                            <div
-                              className={`p-3 rounded-lg transition-all duration-200 ${
+                            {/* Freezone Option */}
+                            <Label
+                              htmlFor="freezone"
+                              className={`relative flex flex-col items-center gap-3 p-4 rounded-lg cursor-pointer transition-all duration-200 bg-white border ${
                                 field.value
-                                  ? 'bg-corp-primary/10 text-corp-primary'
-                                  : 'bg-corp-bg-secondary text-corp-text-muted'
+                                  ? 'border-corp-primary bg-corp-primary-light'
+                                  : 'border-corp-border-light hover:border-corp-border-medium'
                               }`}
                             >
-                              <Landmark className="h-6 w-6" />
-                            </div>
-                            <span
-                              className={`font-semibold text-sm ${
-                                field.value ? 'text-corp-primary' : 'text-corp-text-primary'
-                              }`}
-                            >
-                              {strings.Freezone}
-                            </span>
-                            {field.value && (
-                              <CheckCircle2 className="absolute top-2 right-2 h-4 w-4 text-corp-primary" />
-                            )}
-                          </Label>
-                        </RadioGroup>
-                      )}
-                    />
-                  </div>
+                              <RadioGroupItem value="freezone" id="freezone" className="sr-only" />
+                              <div
+                                className={`p-3 rounded-lg transition-all duration-200 ${
+                                  field.value
+                                    ? 'bg-corp-primary/10 text-corp-primary'
+                                    : 'bg-corp-bg-secondary text-corp-text-muted'
+                                }`}
+                              >
+                                <Landmark className="h-6 w-6" />
+                              </div>
+                              <span
+                                className={`font-semibold text-sm ${
+                                  field.value ? 'text-corp-primary' : 'text-corp-text-primary'
+                                }`}
+                              >
+                                {strings.Freezone}
+                              </span>
+                              {field.value && (
+                                <CheckCircle2 className="absolute top-2 right-2 h-4 w-4 text-corp-primary" />
+                              )}
+                            </Label>
+                          </RadioGroup>
+                        )}
+                      />
+                    </div>
+                  )}
 
                   {/* VAT Registration Section */}
                   <div className="space-y-4 pt-2">
@@ -1020,12 +1033,12 @@ const Register = () => {
                             </div>
                             <div>
                               <span className="font-semibold text-corp-text-primary block">
-                                {Number(selectedCountryId) === 166
+                                {Number(selectedCountryId) === PAKISTAN_COUNTRY_ID
                                   ? 'Sales Tax Registered'
                                   : 'VAT Registered'}
                               </span>
                               <p className="text-xs text-corp-text-muted mt-0.5">
-                                {Number(selectedCountryId) === 166
+                                {Number(selectedCountryId) === PAKISTAN_COUNTRY_ID
                                   ? 'Is your company registered for sales tax?'
                                   : 'Is your company registered for VAT?'}
                               </p>
@@ -1067,25 +1080,33 @@ const Register = () => {
                               <span className="text-corp-danger" aria-hidden="true">
                                 *{' '}
                               </span>
-                              {Number(selectedCountryId) === 166
-                                ? 'Tax Registration Number'
+                              {Number(selectedCountryId) === PAKISTAN_COUNTRY_ID
+                                ? 'Tax / Sales Tax Registration Number'
                                 : strings.TaxRegistrationNumber}
                             </FormLabel>
                             <Input
                               id="trn"
                               placeholder={
-                                Number(selectedCountryId) === 166
+                                Number(selectedCountryId) === PAKISTAN_COUNTRY_ID
                                   ? 'Enter your tax registration number'
                                   : 'Enter TRN (15 digits)'
                               }
-                              minLength={Number(selectedCountryId) === 229 ? 15 : undefined}
-                              maxLength={Number(selectedCountryId) === 229 ? 15 : undefined}
+                              minLength={
+                                Number(selectedCountryId) === UAE_COUNTRY_ID ? 15 : undefined
+                              }
+                              maxLength={
+                                Number(selectedCountryId) === UAE_COUNTRY_ID ? 15 : undefined
+                              }
                               aria-required="true"
                               aria-invalid={!!fieldState.error}
                               className={`h-11 rounded-lg bg-white border border-corp-border-light focus:border-corp-primary focus:ring-2 focus:ring-corp-primary/10 transition-all duration-200 ${fieldState.error ? 'text-corp-danger placeholder:text-corp-danger/50 border-corp-danger' : ''}`}
                               {...field}
                               onChange={e => {
-                                if (e.target.value === '' || /^[0-9]+$/.test(e.target.value))
+                                if (
+                                  Number(selectedCountryId) !== UAE_COUNTRY_ID ||
+                                  e.target.value === '' ||
+                                  /^[0-9]+$/.test(e.target.value)
+                                )
                                   field.onChange(e);
                               }}
                             />
@@ -1094,7 +1115,7 @@ const Register = () => {
                                 {fieldState.error.message}
                               </FormMessage>
                             )}
-                            {Number(selectedCountryId) === 229 && (
+                            {Number(selectedCountryId) === UAE_COUNTRY_ID && (
                               <a
                                 href="https://tax.gov.ae/en/default.aspx"
                                 target="_blank"
@@ -1116,14 +1137,14 @@ const Register = () => {
                               <span className="text-corp-danger" aria-hidden="true">
                                 *{' '}
                               </span>
-                              {Number(selectedCountryId) === 166
+                              {Number(selectedCountryId) === PAKISTAN_COUNTRY_ID
                                 ? 'Tax Registered On'
                                 : 'VAT Registered On'}
                             </FormLabel>
                             <DatePicker
                               autoComplete="off"
                               minDate={
-                                Number(selectedCountryId) === 229
+                                Number(selectedCountryId) === UAE_COUNTRY_ID
                                   ? new Date('01/01/2018')
                                   : undefined
                               }
